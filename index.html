@@ -98,6 +98,7 @@
     <button class="btn btn-purple" id="homeAccount" onclick="show('account')">ログイン / 新規登録</button>
     <button class="btn btn-white" onclick="show('contact')">お問い合わせ</button>
     <button class="btn btn-white" onclick="show('removal')">削除申請</button>
+    <button class="btn btn-white" onclick="show('acctreq')">アカウント復旧・削除</button>
   </div>
 </section>
 
@@ -211,7 +212,31 @@
       <button class="btn btn-purple" id="nSubmit" style="width:100%;margin-top:4px" onclick="changeNick()">2000 XP を使って変更</button>
       <div class="sub" style="margin-top:8px">XPを使うので、ランクが下がることがあります。</div>
     </div>
+    <div style="text-align:left;margin-top:20px">
+      <label for="pNow">今のパスワード</label><input id="pNow" type="password" autocomplete="current-password">
+      <label for="pNew">新しいパスワード（6文字以上）</label><input id="pNew" type="password" autocomplete="new-password">
+      <label for="pNew2">新しいパスワード（確認）</label><input id="pNew2" type="password" autocomplete="new-password">
+      <div class="msg" id="pMsg" role="status"></div>
+      <button class="btn btn-purple" id="pSubmit" style="width:100%;margin-top:4px" onclick="changePassword()">パスワードを変更</button>
+    </div>
     <button class="btn btn-white" style="margin-top:20px" onclick="logout()">ログアウト</button>
+  </div>
+  <button class="btn btn-white back" onclick="show('home')">戻る</button>
+</section>
+
+<!-- アカウント復旧・削除 -->
+<section class="view" id="view-acctreq">
+  <h1>ACCOUNT</h1>
+  <div class="panel">
+    <h2>アカウント復旧・削除</h2>
+    <label for="qName">お名前（必須）</label><input id="qName" type="text" maxlength="50" autocomplete="name">
+    <label for="qType">削除か復旧（必須）</label>
+    <select id="qType" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--text)">
+      <option value="">選んでください</option><option>復旧</option><option>削除</option>
+    </select>
+    <label for="qAccount">復旧または削除してほしいアカウントかプレイヤーネーム（必須）</label><input id="qAccount" type="text" maxlength="200" placeholder="メールアドレスまたはプレイヤーネーム">
+    <div class="msg" id="qMsg" role="status"></div>
+    <button class="btn btn-purple" id="qSubmit" style="width:100%;margin-top:8px" onclick="sendAccountRequest()">申請する</button>
   </div>
   <button class="btn btn-white back" onclick="show('home')">戻る</button>
 </section>
@@ -1448,7 +1473,32 @@
     $("nSubmit").disabled = false;
   }
 
+  async function changePassword() {
+    const msg = $("pMsg"); msg.style.color = "#c0392b";
+    if (!fb || !cur) { msg.textContent = "ログインしてください。"; return; }
+    const now = $("pNow").value, next = $("pNew").value;
+    if (!now) { msg.textContent = "今のパスワードを入力してください。"; return; }
+    if (next.length < 6) { msg.textContent = "新しいパスワードは6文字以上にしてください。"; return; }
+    if (next !== $("pNew2").value) { msg.textContent = "確認用のパスワードが一致しません。"; return; }
+    $("pSubmit").disabled = true; msg.style.color = "#3b235e"; msg.textContent = "処理中…";
+    try {
+      const A = fb.authMod;
+      await A.reauthenticateWithCredential(cur, A.EmailAuthProvider.credential(cur.email, now));
+      await A.updatePassword(cur, next);
+      $("pNow").value = $("pNew").value = $("pNew2").value = "";
+      msg.style.color = "#1e8449"; msg.textContent = "パスワードを変更しました。";
+    } catch (e) {
+      console.error(e);
+      msg.style.color = "#c0392b";
+      msg.textContent = ["auth/wrong-password", "auth/invalid-credential"].includes(e.code) ? "今のパスワードが違います。"
+        : e.code === "auth/too-many-requests" ? "試行回数が多すぎます。時間をおいてお試しください。"
+        : "変更に失敗しました。時間をおいて再度お試しください。";
+    }
+    $("pSubmit").disabled = false;
+  }
+
   async function logout() {
+    ["pNow", "pNew", "pNew2"].forEach(id => $(id).value = ""); $("pMsg").textContent = "";
     await pushCloud();
     try { await fb.authMod.signOut(fb.auth); } catch (e) {}
     cur = null; render();
@@ -1636,6 +1686,42 @@
       msg.textContent = "送信に失敗しました。時間をおいて再度お試しください。";
     }
     $("rSubmit").disabled = false;
+  }
+
+  // ===== アカウント復旧・削除（contactsコレクションに保存）=====
+  async function sendAccountRequest() {
+    const name = $("qName").value.trim(), type = $("qType").value, account = $("qAccount").value.trim();
+    const msg = $("qMsg");
+    msg.style.color = "#c0392b";
+    if (!name) { msg.textContent = "お名前を入力してください。"; return; }
+    if (!type) { msg.textContent = "削除か復旧を選んでください。"; return; }
+    if (!account) { msg.textContent = "対象のアカウントかプレイヤーネームを入力してください。"; return; }
+    if (!fb) { msg.textContent = "送信機能がまだ設定されていません（FIREBASE_CONFIG が未入力です）。"; return; }
+
+    $("qSubmit").disabled = true;
+    msg.style.color = "#3b235e";
+    msg.textContent = "送信中…";
+    try {
+      const { collection, addDoc, serverTimestamp } = fb.fsMod;
+      await addDoc(collection(fb.db, "contacts"), {
+        name: name.slice(0, 50),
+        email: "",
+        subject: "【アカウント" + type + "申請】",
+        body: ("対象アカウント／プレイヤーネーム: " + account).slice(0, 2000),
+        uid: cur ? cur.uid : null,
+        createdAt: serverTimestamp()
+      });
+      $("qType").value = "";
+      $("qAccount").value = "";
+      msg.style.color = "#1e8449";
+      msg.textContent = "申請を受け付けました。確認のうえ対応します。";
+      flash("申請しました");
+    } catch (e) {
+      console.error(e);
+      msg.style.color = "#c0392b";
+      msg.textContent = "送信に失敗しました。時間をおいて再度お試しください。";
+    }
+    $("qSubmit").disabled = false;
   }
 
   render(); initFirebase();
