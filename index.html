@@ -203,7 +203,7 @@
     <input id="aPass" type="password" autocomplete="current-password">
     <div class="msg" id="aMsg" role="status"></div>
     <button class="btn btn-purple" id="aSubmit" style="width:100%;margin-top:8px" onclick="submitAuth()">ログイン</button>
-    <div class="sub" style="margin-top:12px">登録すると、今の記録が引き継がれ、みんなのランキングに載ります。</div>
+    <div class="sub" style="margin-top:12px">登録すると、今の記録が引き継がれ、みんなのランキングに載ります。ログインできるのは1端末だけです。別の端末でログインすると、今の端末はログアウトされます。</div>
   </div>
   <div class="panel center" id="accIn" style="display:none">
     <div class="icon-edit">
@@ -1391,7 +1391,7 @@
       $("meChip").setAttribute("aria-label", cur ? "アカウント：" + nm : "ログイン / 新規登録");
     }
     $("resetBtn").style.display = cur ? "none" : "";
-    $("rkSync").textContent = cur ? "ログイン中：記録は自動で保存されます" : (fb ? "ログインすると記録がみんなのランキングに載ります" : "");
+    $("rkSync").textContent = cur ? "ログイン中：記録は自動で保存されます" : (fb ? "ログインしていないときは、押した回数と開いた時間は記録されません。ログインすると記録され、みんなのランキングに載ります" : "");
     $("accOut").style.display = cur ? "none" : "";
     $("accIn").style.display = cur ? "" : "none";
     if (cur) {
@@ -1430,10 +1430,12 @@
     const before = myTier();
     if (!mangaList.length) { alert("URLが登録されていません。"); return; }
     const url = nextUrl();
-    data.presses++;
-    dirty = true; saveLocal(); render();
-    if (myTier() > before) flash("ランクアップ！ " + TIERS[myTier()][0]);
-    schedulePush();
+    if (cur) { // ログインしていないときは回数を記録しない
+      data.presses++;
+      dirty = true; saveLocal(); render();
+      if (myTier() > before) flash("ランクアップ！ " + TIERS[myTier()][0]);
+      schedulePush();
+    }
     startCooldown();
     window.open(url, "_blank");
   }
@@ -1448,7 +1450,7 @@
 
   let lastTier = myTier(), dirty = false;
   setInterval(() => {
-    if (document.visibilityState !== "visible" || Date.now() - lastActive > IDLE_MS) return;
+    if (!cur || document.visibilityState !== "visible" || Date.now() - lastActive > IDLE_MS) return; // 未ログインのときは時間を記録しない
     data.seconds++; dirty = true;
     if (data.seconds % 5 === 0) saveLocal();
     if (data.seconds % 30 === 0) pushCloud();
@@ -1496,7 +1498,8 @@
       fb = { authMod: auth, fsMod: fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
       auth.onAuthStateChanged(fb.auth, async u => {
         cur = u; render();
-        if (u) { await syncDown(); render(); }
+        if (u) { await syncDown(); render(); await startSession(u); }
+        else stopSession();
       });
     } catch (e) { fb = null; console.error(e); }
   }
@@ -1642,7 +1645,48 @@
     $("pSubmit").disabled = false;
   }
 
+  // ===== ログインは1端末だけ =====
+  // ログインした端末が users/{uid}.sid に自分の合言葉を書き込む。あとから別の端末でログインすると
+  // sid が書き換わり、前の端末はそれを検知して自動でログアウトする。
+  const SID_KEY = "mormonga_sid";
+  let unsubSess = null, mySid = null;
+  const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+  function storedSid(uid) {
+    try { const o = JSON.parse(localStorage.getItem(SID_KEY) || "null"); return o && o.uid === uid ? o.sid : null; } catch (e) { return null; }
+  }
+  function stopSession() { if (unsubSess) { unsubSess(); unsubSess = null; } mySid = null; }
+  async function startSession(u) {
+    if (!fb) return;
+    stopSession();
+    const { doc, setDoc, onSnapshot, serverTimestamp } = fb.fsMod;
+    const ref = doc(fb.db, "users", u.uid);
+    let sid = storedSid(u.uid); // 再読み込みのときは、この端末の合言葉をそのまま使う
+    if (!sid) {
+      sid = rid();
+      try {
+        await setDoc(ref, { sid, updatedAt: serverTimestamp() }, { merge: true });
+        localStorage.setItem(SID_KEY, JSON.stringify({ uid: u.uid, sid }));
+      } catch (e) { console.error(e); return; } // 書き込めないときは制限しない
+    }
+    mySid = sid;
+    unsubSess = onSnapshot(ref, snap => {
+      if (snap.metadata.fromCache) return;
+      const d = snap.data();
+      if (d && d.sid && d.sid !== mySid && cur && cur.uid === u.uid) kicked();
+    }, e => console.error(e));
+  }
+  async function kicked() {
+    stopSession();
+    try { localStorage.removeItem(SID_KEY); } catch (e) {}
+    try { await fb.authMod.signOut(fb.auth); } catch (e) {}
+    cur = null; data.icon = ""; saveLocal(); render();
+    show("account");
+    const m = $("aMsg"); m.style.color = "#c0392b";
+    m.textContent = "別の端末でログインされたため、この端末はログアウトしました。";
+  }
+
   async function logout() {
+    stopSession(); try { localStorage.removeItem(SID_KEY); } catch (e) {}
     ["pNow", "pNew", "pNew2"].forEach(id => $(id).value = ""); $("pMsg").textContent = "";
     await pushCloud();
     try { await fb.authMod.signOut(fb.auth); } catch (e) {}
