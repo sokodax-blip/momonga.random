@@ -208,7 +208,7 @@
       <div class="nw-i"><span class="nw-t warn">注意</span><div><b>ログインできるのは1端末だけ</b><small>別の端末でログインすると、前の端末は約10秒でログアウトされます。</small></div></div>
       <div class="nw-i"><span class="nw-t warn">注意</span><div><b>ログインしていないと記録されません</b><small>ランダムボタンを押した回数は、ログインしているときだけ数えます。</small></div></div>
       <div class="nw-i"><span class="nw-t chg">変更</span><div><b>開いた時間の記録をやめました</b><small>以前に貯めた時間ぶんのXPは、そのまま残ります。</small></div></div>
-      <div class="nw-i"><span class="nw-t warn">注意</span><div><b>更新が少し遅くなりました</b><small>ランキングは2分ごと、オンライン表示は数分おきに更新されます。</small></div></div>
+      <div class="nw-i"><span class="nw-t warn">注意</span><div><b>更新が少し遅くなりました</b><small>ランキングは2分ごとに更新されます。押した回数の反映は、最大40秒ほど遅れることがあります。</small></div></div>
     <details class="nw-old">
       <summary>これまでの更新</summary>
       <ul>
@@ -821,7 +821,6 @@
 "https://momon-ga.la/fanzine/mo3872969/",
 "https://momon-ga.la/fanzine/mo3867750/",
 "https://momon-ga.la/fanzine/mo3853986/",
-"https://momon-ga.la/fanzine/m",
 "https://momon-ga.la/fanzine/mo3841379/",
 "https://momon-ga.la/fanzine/mo3828846/",
 "https://momon-ga.la/fanzine/mo3828937/",
@@ -1175,6 +1174,7 @@
 "https://momon-ga.la/fanzine/mo1559455/",
 "https://momon-ga.la/fanzine/mo3918112/",
 "https://momon-ga.la/fanzine/mo2304793/",
+
   ];
 
   // 一度選ばれたURLは、全部が一周するまで二度と出さない。
@@ -1566,7 +1566,7 @@
       data.presses++;
       data.today = { d: todayStr(), n: todayN() + 1 };
       dirty = true; saveLocal(); render();
-      if (myTier() > before) flash("ランクアップ！ " + TIERS[myTier()][0]);
+      if (myTier() > before) { flash("ランクアップ！ " + TIERS[myTier()][0]); pushCloud(); }
       schedulePush();
     }
     startCooldown();
@@ -1584,10 +1584,13 @@
   addEventListener("pagehide", () => { saveLocal(); pushCloud(); });
 
   // ===== オンライン表示用ハートビート =====
-  // 画面を開いている間は、操作がなくても30秒ごとに最終アクセス時刻だけを更新する。
-  const HEARTBEAT_MS = 180000; // 無料枠の書き込みを節約するため3分ごと
+  // 画面が見えていて、5分以内に操作があるときだけ、HEARTBEAT_MS ごとに1回書き込む。
+  // 押した回数などの変更があればそれと一緒に、なければ最終アクセス時刻だけを書く。
+  // 無料枠の目安：25人が1日6時間ずつ操作 → 25×6×3600÷40秒 ＝ 約13,500回（書き込みの上限は1日20,000回）
+  const HEARTBEAT_MS = 40000;
   async function heartbeat() {
     if (!fb || !cur || document.visibilityState !== "visible" || Date.now() - lastActive > 300000) return;
+    if (dirty) { await pushCloud(); return; }
     try {
       const { doc, setDoc, serverTimestamp } = fb.fsMod;
       await setDoc(doc(fb.db, "users", cur.uid), { updatedAt: serverTimestamp() }, { merge: true });
@@ -1599,7 +1602,10 @@
   setInterval(() => {
     if (document.visibilityState === "visible" && Date.now() - lastActive < 300000) checkSession();
   }, SESSION_CHECK_MS);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { heartbeat(); checkSession(); } });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { heartbeat(); checkSession(); }
+    else { saveLocal(); pushCloud(); } // 画面を離れるときに、たまった分を保存
+  });
 
   function flash(text) {
     const d = el("div", "", text); d.setAttribute("role", "status");
@@ -1652,7 +1658,7 @@
     } catch (e) { console.error(e); }
   }
 
-  function schedulePush() { clearTimeout(pushTimer); pushTimer = setTimeout(pushCloud, 2000); }
+  function schedulePush() { /* 次の定期送信（HEARTBEAT_MS）でまとめて保存する */ }
 
   async function pushCloud() {
     if (!fb || !cur || !dirty) return;
@@ -1874,8 +1880,8 @@
   }
 
   // ===== オンライン状態 =====
-  // 最終アクセス(updatedAt)からの経過時間で判定。操作中は3分ごとに更新される。
-  const ONLINE_MS = 400000; // ハートビート3分ごと＋余裕
+  // 最終アクセス(updatedAt)からの経過時間で判定。操作中は40秒ごとに更新される。
+  const ONLINE_MS = 130000; // ハートビート40秒ごと×3回分＋余裕
   const RANK_POLL_MS = 120000; // ランキングの取得間隔（無料枠の読み取りを節約）
   let rankRows = [], rankTick = null;
 
