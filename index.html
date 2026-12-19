@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MORMON.GA</title>
 <style>
   :root { --bg:#f3f0f7; --ink:#3b235e; --text:#333; --card:#fff; --muted:#7b6c93; --line:#e2dcec; --accent:#7a4fd1; --rc:#cd7f32; }
@@ -18,14 +18,6 @@
   .btn-white { background:#fff; color:var(--ink); }
   .btn[disabled] { opacity:.5; cursor:default; }
 
-  /* 右上のランクアイコン */
-  #rankIcon { position:fixed; top:10px; right:10px; width:68px; height:68px; padding:0; border:none; border-radius:50%; background:radial-gradient(circle at 50% 35%, #4a2a80, #1e0f3a 75%); box-shadow:0 4px 12px rgba(0,0,0,.25), inset 0 0 0 2px rgba(255,255,255,.12); cursor:pointer; z-index:5; display:grid; place-items:center; }
-  #colorBtn, #newsBtn { position:fixed; right:18px; width:52px; height:52px; padding:0; border:none; border-radius:50%; background:radial-gradient(circle at 50% 35%, #4a2a80, #1e0f3a 75%); box-shadow:0 4px 12px rgba(0,0,0,.25), inset 0 0 0 2px rgba(255,255,255,.12); cursor:pointer; z-index:5; display:grid; place-items:center; }
-  #colorBtn { top:86px; }
-  #newsBtn { top:146px; }
-  #view-home .btn { width:min(280px, 100vw - 150px); }
-  .view:not(#view-home) h1 { margin-bottom:80px; }
-  #rankIcon svg { width:54px; height:54px; display:block; }
   .ico { overflow:visible; }
   .sp { transform-box:fill-box; transform-origin:center; animation:twinkle 2s ease-in-out infinite; }
   .sheen { animation:sheen 3s ease-in-out infinite; }
@@ -83,9 +75,6 @@
   /* アイコン（アバター） */
   .av { width:40px; height:40px; border-radius:50%; background:#e8e0f4; color:var(--ink); font-weight:bold; font-size:17px; display:grid; place-items:center; overflow:hidden; flex:none; box-shadow:inset 0 0 0 1px var(--line); }
   .av img { width:100%; height:100%; object-fit:cover; display:block; }
-  /* 左上のアカウント表示 */
-  #meChip { position:fixed; top:10px; left:10px; z-index:5; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 100px); height:56px; padding:0 18px 0 8px; border:none; border-radius:30px; background:#fff; color:var(--ink); font-weight:bold; font-size:15px; box-shadow:0 4px 12px rgba(0,0,0,.15); cursor:pointer; }
-  #meChip .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* ランキング行：順位 → アイコン → ランク → 名前 */
   ol.list li { gap:8px; }
   ol.list .rk-ic { width:30px; height:30px; }
@@ -101,24 +90,104 @@
   .cp-row:active { opacity:.8; }
   .cp-row.on { box-shadow:0 0 0 3px var(--ink), 0 4px 6px rgba(0,0,0,.05); }
   .cp-row.lock { opacity:.45; cursor:default; }
+  /* お知らせ */
+  .nw-ver { display:inline-block; background:var(--ink); color:#fff; font-size:12px; font-weight:bold; padding:4px 12px; border-radius:20px; margin-bottom:6px; }
+  .nw-h { margin:18px 0 4px; font-size:15px; font-weight:bold; color:var(--ink); }
+  .nw-i { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line); }
+  .nw-i b { display:block; font-size:15px; line-height:1.5; }
+  .nw-i small { display:block; margin-top:2px; font-size:13px; line-height:1.6; color:#6b5a85; }
+  .nw-t { flex:none; min-width:48px; text-align:center; font-size:11px; font-weight:bold; padding:4px 0; border-radius:20px; margin-top:2px; }
+  .nw-t.new { background:var(--ink); color:#fff; }
+  .nw-t.chg { background:#e8e0f4; color:var(--ink); }
+  .nw-t.warn { background:#fff0c9; color:#7a5a00; }
+  .nw-old { margin-top:18px; border-top:1px solid var(--line); padding-top:12px; }
+  .nw-old summary { cursor:pointer; font-weight:bold; color:var(--ink); }
+  .nw-old ul { margin:8px 0 0; padding-left:1.2em; line-height:1.9; font-size:14px; }
+  /* ===== ホーム・メニュー・タブ（平らで素朴な見た目） ===== */
+  body { padding:12px 16px 100px; }
+  .view { max-width:480px; }
+  h1 { font-size:26px; text-align:left; margin:8px 4px 16px; }
+  #appbar { max-width:480px; margin:0 auto 8px; position:relative; }
+  .ab-in { display:flex; align-items:center; justify-content:space-between; padding:8px 4px; }
+  .ab-title { font-family:monospace; font-size:24px; font-weight:bold; letter-spacing:2px; color:var(--ink); background:none; border:none; padding:0; cursor:pointer; }
+  #menuBtn { width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--ink); display:grid; place-items:center; cursor:pointer; padding:0; }
+  #menu { position:absolute; right:4px; top:58px; z-index:15; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px; display:flex; flex-direction:column; min-width:180px; }
+  #menu[hidden] { display:none; }
+  #menu button { text-align:left; padding:12px 14px; border:none; background:none; border-radius:10px; font:inherit; font-size:15px; color:var(--ink); cursor:pointer; }
+  #menu button:hover, #menu button:focus-visible { background:var(--bg); }
+  #meChip { display:flex; align-items:center; gap:12px; background:none; border:none; padding:4px; margin:0 0 12px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; max-width:100%; }
+  #meChip small { display:block; font-size:12px; color:var(--muted); }
+  #meChip b { display:block; font-size:17px; max-width:calc(100vw - 120px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hero { display:flex; align-items:center; gap:12px; background:var(--ink); color:#fff; border-radius:20px; padding:20px; cursor:pointer; text-align:left; margin-bottom:24px; }
+  .hero-l { flex:1; min-width:0; }
+  .hero small { color:#d9cfe8; font-size:13px; }
+  .hr-name { font-size:30px; font-weight:bold; margin:2px 0 6px; }
+  .hr-next { font-size:14px; color:#e4dcf0; }
+  .hr-bar { height:8px; background:rgba(255,255,255,.25); border-radius:4px; overflow:hidden; margin-top:12px; }
+  .hr-bar i { display:block; height:100%; width:0; background:var(--rcl,#f2c47a); transition:width .5s; }
+  #rankIcon { flex:none; width:80px; height:80px; display:grid; place-items:center; }
+  #rankIcon svg { width:64px; height:64px; display:block; }
+  .sec { display:flex; align-items:baseline; justify-content:space-between; margin:0 4px 8px; text-align:left; }
+  .sec h2 { margin:0; font-size:18px; }
+  .sec-link { background:none; border:none; color:var(--muted); font-size:14px; cursor:pointer; padding:0; text-decoration:underline; }
+  #randomBtn { display:block; width:100%; border:none; border-radius:30px; padding:22px 16px; color:#fff; font-family:inherit; background:var(--ink); box-shadow:0 4px 6px rgba(0,0,0,.05); cursor:pointer; margin-bottom:24px; transition:opacity .2s; }
+  #randomBtn:active { opacity:.8; }
+  #randomBtn[disabled] { opacity:.5; cursor:default; }
+  #randomBtn b { display:block; font-size:20px; }
+  #randomBtn small { display:block; margin-top:4px; font-size:13px; color:#d9cfe8; }
+  .today { background:#fff; border-radius:20px; padding:16px 20px; text-align:left; box-shadow:0 4px 6px rgba(0,0,0,.05); }
+  .today > b { display:block; font-size:16px; color:var(--ink); margin-bottom:6px; }
+  .td-row { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); padding:3px 0; }
+  .td-row span:last-child { font-weight:bold; color:var(--ink); }
+  #tabbar { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; background:#fff; border-top:1px solid var(--line); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); z-index:10; }
+  #tabbar button { flex:1; max-width:160px; display:flex; flex-direction:column; align-items:center; gap:2px; border:none; background:none; color:var(--muted); font:inherit; font-size:11px; cursor:pointer; padding:4px 0; }
+  #tabbar button svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #tabbar button.on { color:var(--ink); font-weight:bold; }
   @media (prefers-reduced-motion:reduce) { .bar > i, .btn { transition:none; } .sp, .sheen, .rainbow { animation:none; } .sp { opacity:1; } }
 </style>
 </head>
 <body>
 
-<button id="rankIcon" onclick="show('rank')" aria-label="ランクを見る"></button>
-<button id="colorBtn" onclick="show('color')" aria-label="名前の背景色を変える" title="名前の背景色"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="#fff" d="M12 3a9 9 0 1 0 0 18c1.400 0 2.200-.900 2.200-2 0-1.300-1-1.500-1-2.500 0-.800.700-1.500 1.600-1.500H17a4 4 0 0 0 4-4c0-4.400-4-8-9-8z"/><circle cx="7.500" cy="11" r="1.600" fill="#e5b422"/><circle cx="10.500" cy="7.300" r="1.600" fill="#3fb8c9"/><circle cx="15" cy="7.500" r="1.600" fill="#8e3ff0"/><circle cx="17.500" cy="11" r="1.600" fill="#e0662a"/></svg></button>
-<button id="newsBtn" onclick="show('news')" aria-label="お知らせ" title="お知らせ"><img src="data:image/png;base64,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" alt="" style="width:30px;height:30px;object-fit:contain;filter:brightness(0) invert(1)"></button>
+<header id="appbar">
+  <div class="ab-in">
+    <button class="ab-title" onclick="show('home')" aria-label="ホームへ">MORMON.GA</button>
+    <button id="menuBtn" onclick="toggleMenu(event)" aria-label="メニュー" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav id="menu" hidden aria-label="メニュー">
+    <button onclick="goMenu('news')">お知らせ</button>
+    <button onclick="goMenu('color')">名前の色</button>
+    <button onclick="goMenu('contact')">お問い合わせ</button>
+  </nav>
+</header>
 
-<button id="meChip" onclick="show('account')" aria-label="アカウント"><span id="chipAv"></span><span class="nm" id="chipName">ログイン</span></button>
+
 
 <!-- ホーム -->
 <section class="view active" id="view-home">
-  <h1>MORMON.GA</h1>
-  <div class="container">
-    <button class="btn btn-purple" id="randomBtn" onclick="openRandom()">ランダムボタン</button>
-    <button class="btn btn-purple" onclick="show('ranking')">ランキング</button>
-    <button class="btn btn-white" onclick="show('contact')">お問い合わせ</button>
+  <button id="meChip" onclick="show('account')" aria-label="アカウント"><span id="chipAv"></span><span><small id="chipGr">こんにちは、</small><b id="chipName">ログイン</b></span></button>
+
+  <div class="hero" role="button" tabindex="0" onclick="show('rank')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();show('rank')}" aria-label="ランクの詳細を見る">
+    <div class="hero-l">
+      <small>現在のランク　<span id="hrXp"></span></small>
+      <div class="hr-name" id="hrName">-</div>
+      <div class="hr-next" id="hrNext"></div>
+      <div class="hr-bar"><i id="hrBar"></i></div>
+    </div>
+    <div id="rankIcon"></div>
+  </div>
+
+  <button id="randomBtn" onclick="openRandom()"><b id="rbTitle">ランダムボタン</b><small id="rbSub"></small></button>
+
+  <div class="sec"><h2>ランキング</h2><button class="sec-link" onclick="show('ranking')">全部見る</button></div>
+  <div class="panel" style="padding:8px 16px">
+    <ol class="list" id="homeRankList"></ol>
+    <div class="sub" id="homeRankNote" style="padding:2px 0 10px"></div>
+  </div>
+
+  <div class="today">
+    <b>今日の探索</b>
+    <div class="td-row"><span>ボタンを押した回数</span><span id="tdN">0 回</span></div>
+    <div class="td-row"><span>獲得 XP</span><span id="tdXp">+0</span></div>
   </div>
 </section>
 
@@ -126,18 +195,30 @@
 <section class="view" id="view-news">
   <h1>NEWS</h1>
   <div class="panel">
-    <h2>お知らせ</h2>
-    <ul style="margin:0;padding-left:1.2em;line-height:2">
-      <li>お知らせボタンを追加しました</li>
-      <li>オフライン表記を細かくしました</li>
-      <li>クールタイムの変更15→10</li>
-      <li>アンリアルはXP上位3人だけのランクになりました（それ以外はチャンピオン）</li>
-      <li>次のランクなど、ランクの表示をわかりやすくしました</li>
-      <li>名前の背景色を変えられるようになりました。色はランクアップで増え、一度ゲットした色は消えません</li>
-      <li>色を変えるボタンを追加し、お知らせボタンのデザインも変えました</li>
-      <li>ランダムボタンを10000回押すと解放される隠し色を追加しました</li>
-      <li>削除申請とアカウント復旧・削除を、お問い合わせに統合しました（上のタブで切り替えられます）</li>
-    </ul>
+    <div class="nw-ver">2026.12.19 更新</div>
+    <div class="nw-h">新しくなったところ</div>
+      <div class="nw-i"><span class="nw-t new">新機能</span><div><b>アイコンを設定できます</b><small>アカウント画面で画像を選び、位置と大きさを調整できます。ランキングでみんなに見えます。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>ホーム画面を作り直しました</b><small>下のタブで移動できます。お知らせ・名前の色・お問い合わせは、右上の ☰ から開きます。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>ランキングの並びを変更</b><small>「順位 → アイコン → ランク → 名前」の順になりました。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>色を変える画面を一新</b><small>色が大きなボタンで縦に並びます。色はランクアップで増え、一度ゲットした色は消えません。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>お問い合わせにまとめました</b><small>削除申請とアカウント復旧・削除も、上のタブで切り替えて送れます。</small></div></div>
+    <div class="nw-h">ルール</div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>ランダムボタンのクールタイムは13秒</b><small>押してから13秒たつと、また押せます。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>アンリアルはXP1位の1人だけ</b><small>それ以外の人は、XPがいくらあってもチャンピオンです。</small></div></div>
+      <div class="nw-i"><span class="nw-t warn">注意</span><div><b>ログインできるのは1端末だけ</b><small>別の端末でログインすると、前の端末は約10秒でログアウトされます。</small></div></div>
+      <div class="nw-i"><span class="nw-t warn">注意</span><div><b>ログインしていないと記録されません</b><small>ランダムボタンを押した回数は、ログインしているときだけ数えます。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>開いた時間の記録をやめました</b><small>以前に貯めた時間ぶんのXPは、そのまま残ります。</small></div></div>
+      <div class="nw-i"><span class="nw-t warn">注意</span><div><b>更新が少し遅くなりました</b><small>ランキングは2分ごと、オンライン表示は数分おきに更新されます。</small></div></div>
+    <details class="nw-old">
+      <summary>これまでの更新</summary>
+      <ul>
+        <li>隠し色：ランダムボタンを10000回押すと解放されます</li>
+        <li>名前の背景色を変えられるようになりました</li>
+        <li>次のランクなど、ランクの表示をわかりやすくしました</li>
+        <li>オフライン表記を細かくしました</li>
+        <li>お知らせボタンを追加しました</li>
+      </ul>
+    </details>
   </div>
   <button class="btn btn-white back" onclick="show('home')">戻る</button>
 </section>
@@ -164,9 +245,8 @@
     <div class="sub" id="rkNext"></div>
     <div class="stats">
       <div><b id="stPress">0</b><span>ボタンを押した回数</span></div>
-      <div><b id="stTime">0分</b><span>アプリを開いた時間</span></div>
     </div>
-    <div class="sub" style="margin-top:12px">XP = 押した回数 × 10 + 開いた時間(分) × 5 − 使ったXP</div>
+    <div class="sub" style="margin-top:12px">XP = 押した回数 × 10 − 使ったXP（以前に貯めた時間ぶんも含む）</div>
     <div class="sub" id="rkSync" style="margin-top:8px"></div>
   </div>
   <div class="panel"><h2>ランク一覧</h2><div class="tiers" id="tiers"></div></div>
@@ -276,6 +356,12 @@
   </div>
   <button class="btn btn-white back" onclick="show('home')">戻る</button>
 </section>
+
+<nav id="tabbar" aria-label="メインメニュー">
+  <button id="tb-home" class="on" onclick="show('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></button>
+  <button id="tb-ranking" onclick="show('ranking')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>ランキング</span></button>
+  <button id="tb-account" onclick="show('account')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>アカウント</span></button>
+</nav>
 
 <script>
   // ===== 設定 =====
@@ -1142,10 +1228,10 @@
   const xpOf = (p, s, spent) => Math.max(0, p * XP_PER_PRESS + Math.floor(s / 60) * XP_PER_MIN - (spent || 0));
   const xp = () => xpOf(data.presses, data.seconds, data.spent);
   const tierOf = v => { let i = 0; TIERS.forEach((t, n) => { if (v >= t[1]) i = n; }); return i; };
-  // アンリアルはXP上位3人だけ。それ以外はXPがいくらあってもチャンピオン
-  const UNREAL = TIERS.length - 1, UNREAL_SLOTS = 3;
+  // アンリアルはXP1位の1人だけ。それ以外はXPがいくらあってもチャンピオン
+  const UNREAL = TIERS.length - 1, UNREAL_SLOTS = 1;
   let cur = null; // ログイン中のユーザー
-  let unrealTop = []; // [{id, xp}] XP上位3人のうち、必要XPに届いている人
+  let unrealTop = []; // [{id, xp}] XP1位のうち、必要XPに届いている人
   const setUnrealTop = rows => { unrealTop = rows.slice(0, UNREAL_SLOTS).filter(u => u.xp >= TIERS[UNREAL][1]); };
   const tierFor = (v, id) => Math.min(tierOf(v), unrealTop.some(u => u.id === id) ? UNREAL : UNREAL - 1);
   const myTier = () => tierFor(xp(), cur && cur.uid);
@@ -1273,9 +1359,23 @@
     });
   }
 
+  // ☰ メニュー
+  function closeMenu() { $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false"); }
+  function toggleMenu(e) {
+    e.stopPropagation();
+    const open = $("menu").hidden;
+    $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open));
+  }
+  function goMenu(n) { closeMenu(); show(n); }
+  document.addEventListener("click", e => { if (!e.target.closest("#appbar")) closeMenu(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+
   function show(name) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     $("view-" + name).classList.add("active");
+    const tb = name === "ranking" ? "ranking" : name === "account" ? "account" : "home";
+    ["home", "ranking", "account"].forEach(k => $("tb-" + k).classList.toggle("on", k === tb));
+    closeMenu();
     render(); window.scrollTo(0, 0);
     if (name === "rank") pushCloud().then(loadUnrealTop).then(render);
     if (name === "ranking") {
@@ -1358,26 +1458,31 @@
     $("rankIcon").title = t[0] + "（" + v + " XP）";
     $("rankIcon").setAttribute("aria-label", "現在のランク：" + t[0] + "、" + v + " XP。ランク画面を開く");
     $("rkName").textContent = t[0]; $("rkXp").textContent = v + " XP";
-    $("stPress").textContent = data.presses; $("stTime").textContent = fmtTime(data.seconds);
+    $("stPress").textContent = data.presses;
     const rest = next ? next[1] - v : 0;
-    let barW = 100, info = "最高ランクです（XP上位3人）";
+    let barW = 100, info = "最高ランクです（XP1位だけ）";
     if (next && rest > 0) {
       barW = (v - t[1]) / (next[1] - t[1]) * 100;
       info = "次は「" + next[0] + "」\nあと " + rest + " XP（ボタン約" + Math.ceil(rest / XP_PER_PRESS) + "回分）";
-      if (i + 1 === UNREAL) info += "\nさらにXP上位3人に入る必要があります";
+      if (i + 1 === UNREAL) info += "\nさらにXP1位になる必要があります";
     } else if (next) {
       const third = unrealTop[UNREAL_SLOTS - 1];
-      info = "次は「アンリアル」（XP上位3人だけ）\n" + (!cur ? "ログインするとランキングに参加できます"
-        : third && third.xp >= v ? "3位を超えるまであと " + (third.xp - v + 1) + " XP" : "順位を確認中です");
+      info = "次は「アンリアル」（XP1位の1人だけ）\n" + (!cur ? "ログインするとランキングに参加できます"
+        : third && third.xp >= v ? "1位を超えるまであと " + (third.xp - v + 1) + " XP" : "順位を確認中です");
     }
     $("rkBar").style.width = barW + "%";
     $("rkNext").style.whiteSpace = "pre-line";
     $("rkNext").textContent = info;
+    $("hrName").textContent = t[0]; $("hrXp").textContent = v + " XP";
+    $("hrNext").textContent = next ? (rest > 0 ? "次のランクまであと " + rest + " XP" : "アンリアルはXP1位の1人だけです") : "最高ランクです";
+    $("hrBar").style.width = barW + "%";
+    document.documentElement.style.setProperty("--rcl", shade(t[2], .35));
+    $("tdN").textContent = todayN() + " 回"; $("tdXp").textContent = "+" + todayN() * XP_PER_PRESS;
     $("tiers").replaceChildren(...TIERS.map((x, n) => {
       const d = el("div", "tier" + (n <= i ? " on" : "") + (n === i ? " cur" : ""));
       const g = el("span", "ic"); g.innerHTML = iconSvg(n, true);
       const label = el("span", "", x[0]);
-      label.append(el("small", "", n === UNREAL ? x[1] + " XP〜・上位3人" : x[1] + " XP〜"));
+      label.append(el("small", "", n === UNREAL ? x[1] + " XP〜・1位の1人だけ" : x[1] + " XP〜"));
       label.lastChild.style.display = "block";
       d.append(g, label); return d;
     }));
@@ -1385,13 +1490,15 @@
     const key = (cur ? cur.uid : "-") + "|" + (cur ? data.icon || "" : "") + "|" + nm;
     if (key !== chipKey) {
       chipKey = key;
-      $("chipName").textContent = nm;
-      $("chipAv").replaceChildren(avatar(cur ? data.icon : "", cur ? nm : "?", 40));
+      $("chipGr").textContent = cur ? "こんにちは、" : "ようこそ";
+      $("chipName").textContent = cur ? nm + " さん" : nm;
+      $("chipAv").replaceChildren(avatar(cur ? data.icon : "", cur ? nm : "?", 52));
       $("accAv").replaceChildren(avatar(cur ? data.icon : "", cur ? nm : "?", 88));
       $("meChip").setAttribute("aria-label", cur ? "アカウント：" + nm : "ログイン / 新規登録");
     }
     $("resetBtn").style.display = cur ? "none" : "";
-    $("rkSync").textContent = cur ? "ログイン中：記録は自動で保存されます" : (fb ? "ログインしていないときは、押した回数と開いた時間は記録されません。ログインすると記録され、みんなのランキングに載ります" : "");
+    $("rkSync").textContent = cur ? "ログイン中：記録は自動で保存されます" : (fb ? "ログインしていないときは、押した回数は記録されません。ログインすると記録され、みんなのランキングに載ります" : "");
+    drawHomeRank(); updateCooldown();
     $("accOut").style.display = cur ? "none" : "";
     $("accIn").style.display = cur ? "" : "none";
     if (cur) {
@@ -1400,8 +1507,8 @@
     }
   }
 
-  // ===== クールタイム（10秒）=====
-  const COOLDOWN_MS = 10000;
+  // ===== クールタイム（13秒）=====
+  const COOLDOWN_MS = 13000;
   const CD_KEY = "mormonga_cd";
   let cdUntil = 0, cdTimer = null;
   try { cdUntil = Number(localStorage.getItem(CD_KEY)) || 0; } catch (e) {}
@@ -1410,11 +1517,13 @@
     const b = $("randomBtn"), left = cdUntil - Date.now();
     if (left > 0) {
       b.disabled = true;
-      b.textContent = "あと " + Math.ceil(left / 1000) + " 秒";
+      $("rbTitle").textContent = "あと " + Math.ceil(left / 1000) + " 秒";
+      $("rbSub").textContent = "クールタイム中です";
     } else {
       clearInterval(cdTimer); cdTimer = null;
       b.disabled = false;
-      b.textContent = "ランダムボタン";
+      $("rbTitle").textContent = "ランダムボタン";
+      $("rbSub").textContent = cur ? "1回押すと +" + XP_PER_PRESS + " XP" : "ログインしていないので記録されません";
     }
   }
   function startCooldown() {
@@ -1422,6 +1531,29 @@
     try { localStorage.setItem(CD_KEY, String(cdUntil)); } catch (e) {}
     updateCooldown();
     if (!cdTimer) cdTimer = setInterval(updateCooldown, 250);
+  }
+
+  // 今日の探索（この端末だけの集計。サーバーには保存しない）
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  const todayN = () => data.today && data.today.d === todayStr() ? data.today.n : 0;
+
+  // ホームのランキング（取得済みの順位を使うだけで、読み取りは増やさない）
+  function drawHomeRank() {
+    const ol = $("homeRankList"); if (!ol) return;
+    const myId = cur && cur.uid, top = rankRows.slice(0, 2);
+    const rows = top.map((u, i) => ({ pos: i + 1, name: u.name, xp: u.xp, icon: u.icon, bg: u.bg, mine: !!myId && u.id === myId }));
+    if (!rows.some(r => r.mine)) {
+      const idx = myId ? rankRows.findIndex(u => u.id === myId) : -1;
+      rows.push({ pos: idx >= 0 ? idx + 1 : "–", name: cur ? (cur.displayName || "名無し") : "あなた", xp: xp(), icon: cur ? data.icon : "", bg: data.bg, mine: true });
+    }
+    ol.replaceChildren(...rows.map(r => {
+      const li = el("li", r.mine ? "me" : "");
+      paintName(li, r.mine ? data.bg : r.bg);
+      li.append(el("span", "pos", r.pos), avatar(r.mine ? (cur ? data.icon : "") : r.icon, r.name, 38),
+        el("span", "name", String(r.name || "名無し").slice(0, 20)), el("span", "cnt", r.xp + " XP"));
+      return li;
+    }));
+    $("homeRankNote").textContent = cur ? (rankRows.length ? "" : "「全部見る」でみんなの順位が見られます") : "ログインすると、あなたもランキングに載ります";
   }
 
   // ===== ランダム =====
@@ -1432,6 +1564,7 @@
     const url = nextUrl();
     if (cur) { // ログインしていないときは回数を記録しない
       data.presses++;
+      data.today = { d: todayStr(), n: todayN() + 1 };
       dirty = true; saveLocal(); render();
       if (myTier() > before) flash("ランクアップ！ " + TIERS[myTier()][0]);
       schedulePush();
@@ -1440,8 +1573,7 @@
     window.open(url, "_blank");
   }
 
-  // ===== 滞在時間（画面が見えていて、操作から60秒以内の間だけ加算）=====
-  // 最後に操作した時刻。60秒操作がなければ時間XPを止める
+  // 最後に操作した時刻（ハートビートとランキング取得を、放置中は止めるために使う）
   let lastActive = Date.now();
   const IDLE_MS = 60000;
   ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"].forEach(ev =>
@@ -1449,30 +1581,25 @@
   );
 
   let lastTier = myTier(), dirty = false;
-  setInterval(() => {
-    if (!cur || document.visibilityState !== "visible" || Date.now() - lastActive > IDLE_MS) return; // 未ログインのときは時間を記録しない
-    data.seconds++; dirty = true;
-    if (data.seconds % 5 === 0) saveLocal();
-    if (data.seconds % 30 === 0) pushCloud();
-    const t = myTier();
-    if (t > lastTier) flash("ランクアップ！ " + TIERS[t][0]);
-    lastTier = t;
-    if (data.seconds % 10 === 0) render();
-  }, 1000);
   addEventListener("pagehide", () => { saveLocal(); pushCloud(); });
 
   // ===== オンライン表示用ハートビート =====
   // 画面を開いている間は、操作がなくても30秒ごとに最終アクセス時刻だけを更新する。
-  const HEARTBEAT_MS = 30000;
+  const HEARTBEAT_MS = 180000; // 無料枠の書き込みを節約するため3分ごと
   async function heartbeat() {
-    if (!fb || !cur || document.visibilityState !== "visible") return;
+    if (!fb || !cur || document.visibilityState !== "visible" || Date.now() - lastActive > 300000) return;
     try {
       const { doc, setDoc, serverTimestamp } = fb.fsMod;
       await setDoc(doc(fb.db, "users", cur.uid), { updatedAt: serverTimestamp() }, { merge: true });
     } catch (e) { console.error(e); }
   }
   setInterval(heartbeat, HEARTBEAT_MS);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") heartbeat(); });
+  // 別端末ログインの検知：10秒ごと（画面が見えていて、5分以内に操作があるときだけ）
+  const SESSION_CHECK_MS = 10000;
+  setInterval(() => {
+    if (document.visibilityState === "visible" && Date.now() - lastActive < 300000) checkSession();
+  }, SESSION_CHECK_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { heartbeat(); checkSession(); } });
 
   function flash(text) {
     const d = el("div", "", text); d.setAttribute("role", "status");
@@ -1649,16 +1776,16 @@
   // ログインした端末が users/{uid}.sid に自分の合言葉を書き込む。あとから別の端末でログインすると
   // sid が書き換わり、前の端末はそれを検知して自動でログアウトする。
   const SID_KEY = "mormonga_sid";
-  let unsubSess = null, mySid = null;
+  let mySid = null;
   const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
   function storedSid(uid) {
     try { const o = JSON.parse(localStorage.getItem(SID_KEY) || "null"); return o && o.uid === uid ? o.sid : null; } catch (e) { return null; }
   }
-  function stopSession() { if (unsubSess) { unsubSess(); unsubSess = null; } mySid = null; }
+  function stopSession() { mySid = null; }
   async function startSession(u) {
     if (!fb) return;
     stopSession();
-    const { doc, setDoc, onSnapshot, serverTimestamp } = fb.fsMod;
+    const { doc, setDoc, serverTimestamp } = fb.fsMod;
     const ref = doc(fb.db, "users", u.uid);
     let sid = storedSid(u.uid); // 再読み込みのときは、この端末の合言葉をそのまま使う
     if (!sid) {
@@ -1669,11 +1796,19 @@
       } catch (e) { console.error(e); return; } // 書き込めないときは制限しない
     }
     mySid = sid;
-    unsubSess = onSnapshot(ref, snap => {
-      if (snap.metadata.fromCache) return;
-      const d = snap.data();
-      if (d && d.sid && d.sid !== mySid && cur && cur.uid === u.uid) kicked();
-    }, e => console.error(e));
+    checkSession();
+  }
+  let checking = false;
+  async function checkSession() {
+    if (!fb || !cur || !mySid || checking) return;
+    checking = true;
+    try {
+      const { doc, getDoc } = fb.fsMod;
+      const snap = await getDoc(doc(fb.db, "users", cur.uid));
+      const d = snap.exists() ? snap.data() : null;
+      if (d && d.sid && mySid && d.sid !== mySid) await kicked();
+    } catch (e) { console.error(e); }
+    checking = false;
   }
   async function kicked() {
     stopSession();
@@ -1703,13 +1838,14 @@
     await pushCloud();
 
     const { collection, query, orderBy, limit, getDocs } = fb.fsMod;
-    const q = query(collection(fb.db, "users"), orderBy("xp", "desc"), limit(50));
+    const q = query(collection(fb.db, "users"), orderBy("xp", "desc"), limit(30));
 
     // リアルタイム購読だと「誰かが更新するたび全員が読み取り」になり読み取りが急増するため、
-    // 30秒ごとにまとめて取得する方式にしている。
+    // 2分ごとにまとめて取得する方式にしている。
     let loading = false;
     const fetchRank = async () => {
       if (loading || document.visibilityState !== "visible") return;
+      if (rankRows.length && Date.now() - lastActive > 180000) return; // 放置中は読み取らない
       loading = true;
       try {
         const snap = await getDocs(q);
@@ -1738,9 +1874,9 @@
   }
 
   // ===== オンライン状態 =====
-  // 最終アクセス(updatedAt)からの経過時間で判定。操作中は30秒ごとに更新される。
-  const ONLINE_MS = 90000; // ハートビート30秒ごと×3回分
-  const RANK_POLL_MS = 30000; // ランキングの取得間隔
+  // 最終アクセス(updatedAt)からの経過時間で判定。操作中は3分ごとに更新される。
+  const ONLINE_MS = 400000; // ハートビート3分ごと＋余裕
+  const RANK_POLL_MS = 120000; // ランキングの取得間隔（無料枠の読み取りを節約）
   let rankRows = [], rankTick = null;
 
   function lastSeenText(seen) {
