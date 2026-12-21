@@ -135,6 +135,12 @@
   #randomBtn[disabled] { opacity:.5; cursor:default; }
   #randomBtn b { display:block; font-size:20px; }
   #randomBtn small { display:block; margin-top:4px; font-size:13px; color:#d9cfe8; }
+  .evt { background:#fff; border:2px solid var(--ink); border-radius:20px; padding:14px 18px; text-align:left; margin-bottom:16px; }
+  .evt[hidden] { display:none; }
+  .evt > b { display:block; font-size:15px; color:var(--ink); }
+  .evt-s { font-size:13px; color:var(--muted); margin:4px 0 10px; line-height:1.6; }
+  .evt-m { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
+  .evt-m b { font-size:26px; color:var(--ink); }
   .today { background:#fff; border-radius:20px; padding:16px 20px; text-align:left; box-shadow:0 4px 6px rgba(0,0,0,.05); }
   .today > b { display:block; font-size:16px; color:var(--ink); margin-bottom:6px; }
   .td-row { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); padding:3px 0; }
@@ -176,6 +182,12 @@
     <div id="rankIcon"></div>
   </div>
 
+  <div class="evt" id="evtBox" hidden>
+    <b>イベント開催中　12月31日まで</b>
+    <div class="evt-s">順位が下がるほど、1回で増えるXPが増えます。1位は×1で、1つ下がるごとに+0.5、上限は×10です。</div>
+    <div class="evt-m"><span id="evtRank"></span><b id="evtMult">–</b></div>
+  </div>
+
   <button id="randomBtn" onclick="openRandom()"><b id="rbTitle">ランダムボタン</b><small id="rbSub"></small></button>
 
   <div class="sec"><h2>ランキング</h2><button class="sec-link" onclick="show('ranking')">全部見る</button></div>
@@ -195,7 +207,9 @@
 <section class="view" id="view-news">
   <h1>NEWS</h1>
   <div class="panel">
-    <div class="nw-ver">2026.12.19 更新</div>
+    <div class="nw-ver">2026.12.21 更新</div>
+    <div class="nw-h">開催中のイベント</div>
+      <div class="nw-i"><span class="nw-t new">イベント</span><div><b>順位が下ほどXPが増えます（12月31日まで）</b><small>ボタンを1回押したときのXPが、順位に応じて増えます。1位は×1、1つ下がるごとに+0.5倍で、上限は×10です。2位は×1.5、3位は×2、19位より下は×10になります。順位は2分ほど前の状態で決まります。</small></div></div>
     <div class="nw-h">新しくなったところ</div>
       <div class="nw-i"><span class="nw-t new">新機能</span><div><b>アイコンを設定できます</b><small>アカウント画面で画像を選び、位置と大きさを調整できます。ランキングでみんなに見えます。</small></div></div>
       <div class="nw-i"><span class="nw-t chg">変更</span><div><b>ホーム画面を作り直しました</b><small>下のタブで移動できます。お知らせ・名前の色・お問い合わせは、右上の ☰ から開きます。</small></div></div>
@@ -246,7 +260,7 @@
     <div class="stats">
       <div><b id="stPress">0</b><span>ボタンを押した回数</span></div>
     </div>
-    <div class="sub" style="margin-top:12px">XP = 押した回数 × 10 − 使ったXP（以前に貯めた時間ぶんも含む）</div>
+    <div class="sub" style="margin-top:12px">XP = 押した回数 × 10 + イベントのボーナス − 使ったXP（以前に貯めた時間ぶんも含む）</div>
     <div class="sub" id="rkSync" style="margin-top:8px"></div>
   </div>
   <div class="panel"><h2>ランク一覧</h2><div class="tiers" id="tiers"></div></div>
@@ -367,7 +381,7 @@
   // ===== 設定 =====
   // 開きたい漫画のURLリスト（必要に応じて追加してください）
   const mangaList = [
-    "https://momon-ga.la/fanzine/mo192510/",
+   "https://momon-ga.la/fanzine/mo192510/",
     "https://momon-ga.la/fanzine/mo202878/",
     "https://momon-ga.la/fanzine/mo202882/",
     "https://momon-ga.la/fanzine/mo210290/",
@@ -1225,8 +1239,8 @@
   let data = { presses: 0, seconds: 0, spent: 0 };
   try { Object.assign(data, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
-  const xpOf = (p, s, spent) => Math.max(0, p * XP_PER_PRESS + Math.floor(s / 60) * XP_PER_MIN - (spent || 0));
-  const xp = () => xpOf(data.presses, data.seconds, data.spent);
+  const xpOf = (p, s, spent, bonus) => Math.max(0, p * XP_PER_PRESS + Math.floor(s / 60) * XP_PER_MIN + (bonus || 0) - (spent || 0));
+  const xp = () => xpOf(data.presses, data.seconds, data.spent, data.bonus);
   const tierOf = v => { let i = 0; TIERS.forEach((t, n) => { if (v >= t[1]) i = n; }); return i; };
   // アンリアルはXP1位の1人だけ。それ以外はXPがいくらあってもチャンピオン
   const UNREAL = TIERS.length - 1, UNREAL_SLOTS = 1;
@@ -1477,7 +1491,7 @@
     $("hrNext").textContent = next ? (rest > 0 ? "次のランクまであと " + rest + " XP" : "アンリアルはXP1位の1人だけです") : "最高ランクです";
     $("hrBar").style.width = barW + "%";
     document.documentElement.style.setProperty("--rcl", shade(t[2], .35));
-    $("tdN").textContent = todayN() + " 回"; $("tdXp").textContent = "+" + todayN() * XP_PER_PRESS;
+    $("tdN").textContent = todayN() + " 回"; $("tdXp").textContent = "+" + todayXp();
     $("tiers").replaceChildren(...TIERS.map((x, n) => {
       const d = el("div", "tier" + (n <= i ? " on" : "") + (n === i ? " cur" : ""));
       const g = el("span", "ic"); g.innerHTML = iconSvg(n, true);
@@ -1498,6 +1512,11 @@
     }
     $("resetBtn").style.display = cur ? "none" : "";
     $("rkSync").textContent = cur ? "ログイン中：記録は自動で保存されます" : (fb ? "ログインしていないときは、押した回数は記録されません。ログインすると記録され、みんなのランキングに載ります" : "");
+    const evOn = eventOn(); $("evtBox").hidden = !evOn;
+    if (evOn) {
+      $("evtRank").textContent = !cur ? "ログインすると参加できます" : eventRank ? "あなたは " + eventRank + " 位" : "順位を確認中です";
+      $("evtMult").textContent = cur && eventRank ? fmtMult(multOf(eventRank)) : "–";
+    }
     drawHomeRank(); updateCooldown();
     $("accOut").style.display = cur ? "none" : "";
     $("accIn").style.display = cur ? "" : "none";
@@ -1523,7 +1542,7 @@
       clearInterval(cdTimer); cdTimer = null;
       b.disabled = false;
       $("rbTitle").textContent = "ランダムボタン";
-      $("rbSub").textContent = cur ? "1回押すと +" + XP_PER_PRESS + " XP" : "ログインしていないので記録されません";
+      $("rbSub").textContent = cur ? "1回押すと +" + Math.round(XP_PER_PRESS * eventMult()) + " XP" + (eventMult() > 1 ? "（イベント " + fmtMult(eventMult()) + "）" : "") : "ログインしていないので記録されません";
     }
   }
   function startCooldown() {
@@ -1533,9 +1552,34 @@
     if (!cdTimer) cdTimer = setInterval(updateCooldown, 250);
   }
 
+  // ===== イベント：順位が下ほど、1回で増えるXPが増える（2026年12月末まで）=====
+  // 倍率 = 1 + 0.5 × (順位 − 1)、上限は×10（19位以下は全員×10）。順位はXPランキングの順位。
+  const EVENT_START = Date.parse("2026-12-21T00:00:00+09:00"), EVENT_END = Date.parse("2027-01-01T00:00:00+09:00");
+  const EVENT_MAX = 10, EVENT_STEP = 0.5;
+  const eventOn = () => { const t = Date.now(); return t >= EVENT_START && t < EVENT_END; };
+  const multOf = rank => Math.min(EVENT_MAX, 1 + EVENT_STEP * (rank - 1));
+  let eventRank = 0, eventRankAt = 0, rankBusy = false;
+  const eventMult = () => eventOn() && cur && eventRank ? multOf(eventRank) : 1;
+  // 順位は「自分よりXPが多い人の数 + 1」。件数だけを数えるので、読み取りは1回分で済む
+  async function refreshEventRank() {
+    if (!fb || !cur || !eventOn() || rankBusy) return;
+    rankBusy = true;
+    try {
+      const { collection, query, where, getCountFromServer } = fb.fsMod;
+      const snap = await getCountFromServer(query(collection(fb.db, "users"), where("xp", ">", xp())));
+      eventRank = snap.data().count + 1; eventRankAt = Date.now(); render();
+    } catch (e) { console.error(e); }
+    rankBusy = false;
+  }
+  setInterval(() => {
+    if (document.visibilityState === "visible" && Date.now() - lastActive < 300000) refreshEventRank();
+  }, 60000);
+
   // 今日の探索（この端末だけの集計。サーバーには保存しない）
   const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
   const todayN = () => data.today && data.today.d === todayStr() ? data.today.n : 0;
+  const todayXp = () => data.today && data.today.d === todayStr() ? (data.today.x != null ? data.today.x : data.today.n * XP_PER_PRESS) : 0;
+  const fmtMult = m => "×" + (Number.isInteger(m) ? m : m.toFixed(1));
 
   // ホームのランキング（取得済みの順位を使うだけで、読み取りは増やさない）
   function drawHomeRank() {
@@ -1563,8 +1607,10 @@
     if (!mangaList.length) { alert("URLが登録されていません。"); return; }
     const url = nextUrl();
     if (cur) { // ログインしていないときは回数を記録しない
-      data.presses++;
-      data.today = { d: todayStr(), n: todayN() + 1 };
+      const gain = Math.round(XP_PER_PRESS * eventMult()); // イベント中は順位に応じた倍率
+      data.presses++; data.bonus = (data.bonus || 0) + (gain - XP_PER_PRESS);
+      data.today = { d: todayStr(), n: todayN() + 1, x: todayXp() + gain };
+      if (eventOn() && Date.now() - eventRankAt > 60000) refreshEventRank();
       dirty = true; saveLocal(); render();
       if (myTier() > before) { flash("ランクアップ！ " + TIERS[myTier()][0]); pushCloud(); }
       schedulePush();
@@ -1631,7 +1677,7 @@
       fb = { authMod: auth, fsMod: fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
       auth.onAuthStateChanged(fb.auth, async u => {
         cur = u; render();
-        if (u) { await syncDown(); render(); await startSession(u); }
+        if (u) { await syncDown(); render(); await startSession(u); refreshEventRank(); }
         else stopSession();
       });
     } catch (e) { fb = null; console.error(e); }
@@ -1648,6 +1694,7 @@
         data.presses = Math.max(data.presses, c.presses || 0);
         data.seconds = Math.max(data.seconds, c.seconds || 0);
         data.spent = Math.max(data.spent || 0, c.spent || 0);
+        data.bonus = Math.max(data.bonus || 0, c.bonus || 0);
         data.colors = [...new Set([...(data.colors || []), ...(c.colors || [])])].filter(isColor);
         if (data.bg === undefined) data.bg = c.bg || "";
         if (okIcon(c.icon)) data.icon = c.icon;
@@ -1670,7 +1717,7 @@
         name: (cur.displayName || "名無し").slice(0, 20),
         presses: data.presses, seconds: data.seconds, spent: data.spent || 0, xp: xp(), updatedAt: serverTimestamp()
       };
-      const extra = { colors: data.colors || [], bg: data.bg || "" };
+      const extra = { colors: data.colors || [], bg: data.bg || "", bonus: data.bonus || 0 };
       if (okIcon(data.icon)) extra.icon = data.icon;
       const { icon, ...noIcon } = extra;
       // ルールが許可していない項目があれば、順に外して記録だけは保存する
