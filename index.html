@@ -90,6 +90,56 @@
   .cp-row:active { opacity:.8; }
   .cp-row.on { box-shadow:0 0 0 3px var(--ink), 0 4px 6px rgba(0,0,0,.05); }
   .cp-row.lock { opacity:.45; cursor:default; }
+  .cp-row.lock.buy { opacity:.75; cursor:pointer; }
+  .leg { background-size:250% 100% !important; animation:legmove 7s ease-in-out infinite; }
+  @keyframes legmove { 0%,15% { background-position:100% 50%; } 70%,100% { background-position:0% 50%; } }
+  .tl-rainbow { animation:tlr 6s ease-in-out infinite alternate; }
+  .tl-gold { animation:tlg 6s ease-in-out infinite alternate; }
+  .tl-plasma { animation:tlp 6s ease-in-out infinite alternate; }
+  .tcol.tl-rainbow, .tcol.tl-gold, .tcol.tl-plasma { text-shadow:0 1px 1px rgba(0,0,0,.45) !important; letter-spacing:.06em; }
+  @keyframes tlr { from { color:#68788c; } to { color:#97a9bd; } }
+  @keyframes tlg { from { color:#8a6d35; } to { color:#b99a5b; } }
+  @keyframes tlp { from { color:#9c5c66; } to { color:#c4888c; } }
+  .bn-title.lt { background:#101114; color:#d8c08a; border:1px solid #a88f5a; border-radius:3px; letter-spacing:.2em; }
+  .cp-h { margin:28px 0 4px; font-size:17px; color:var(--ink); }
+  .cp-xp { font-weight:bold; color:var(--ink); margin:8px 0 0; }
+  /* 暗い背景では文字を白に */
+  .ondark, .cp-row.ondark, .cp-name.ondark, ol.list li.ondark .name, ol.list li.ondark .cnt { color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  ol.list li.ondark .tr, ol.list li.ondark .st, ol.list li.ondark .st.on { color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  /* 選んだ文字の色は、白いふちどりで読めるようにする */
+  .cp-name.ondark.tcol, ol.list li.ondark .name.tcol { text-shadow:0 0 2px #fff, 0 0 3px #fff, 0 0 6px #fff; }
+  /* ランクの色だけのキラキラ */
+  .kira { position:relative; overflow:hidden; isolation:isolate; }
+  .kira::before, .kira::after { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; }
+  /* 虹色まじりの2本の光が走る */
+  .kira::after { z-index:-1; background:linear-gradient(110deg, transparent 30%, rgba(120,230,255,.55) 40%, rgba(255,255,255,.95) 45%, rgba(255,140,230,.55) 50%, transparent 58%, transparent 64%, rgba(255,255,255,.6) 67%, transparent 70%); transform:translateX(-100%); animation:kira-run 2.4s cubic-bezier(.4,0,.2,1) infinite; animation-delay:var(--kd,0ms); }
+  /* 十字の星と、光るふち */
+  .kira::before { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z'/%3E%3C/svg%3E") 6% 20% / 14px 14px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z'/%3E%3C/svg%3E") 27% 85% / 8px 8px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z'/%3E%3C/svg%3E") 72% 12% / 10px 10px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z'/%3E%3C/svg%3E") 94% 70% / 16px 16px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z'/%3E%3C/svg%3E") 84% 35% / 6px 6px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z'/%3E%3C/svg%3E") 16% 62% / 6px 6px no-repeat; box-shadow:inset 0 0 0 2px rgba(255,255,255,.75), inset 0 0 14px 2px var(--kc); animation:kira-blink 1.2s ease-in-out infinite alternate; }
+  @keyframes kira-run { 65%,100% { transform:translateX(100%); } }
+  @keyframes kira-blink { from { opacity:.45; } to { opacity:1; filter:drop-shadow(0 0 3px #fff); } }
+  @media (prefers-reduced-motion:reduce) { .kira::before, .kira::after { animation:none; } }
+  /* バナー */
+  .bn { position:relative; border-radius:28px; padding:18px; text-align:left; color:var(--ink); box-shadow:0 8px 18px rgba(59,35,94,.25); }
+  .bn.ondark { color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  .bn-top { display:flex; align-items:center; gap:14px; }
+  .bn-who { flex:1; min-width:0; }
+  .bn-name { font-size:22px; font-weight:bold; word-break:break-all; }
+  .bn-name.tcol, .bn.ondark .bn-name.tcol { text-shadow:0 0 2px #fff, 0 0 4px #fff, 0 0 6px #fff; }
+  .bn-title { display:inline-block; margin-top:4px; padding:3px 12px; border-radius:20px; font-size:12px; font-weight:bold; background:var(--ink); color:#fff; text-shadow:none; }
+  .bn-gem { width:66px; height:66px; flex:none; }
+  .bn-gem svg { width:100%; height:100%; display:block; }
+  .bn-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+  .bn-stats div { background:rgba(255,255,255,.88); color:var(--ink); text-shadow:none; border-radius:16px; padding:8px 4px; text-align:center; }
+  .bn-stats b { display:block; font-size:16px; word-break:break-all; }
+  .bn-stats span { font-size:11px; }
+  .bn.f-round { border:5px solid #fff; }
+  .bn.f-double { border:7px double var(--ink); }
+  .bn.f-gold { border:5px solid #e5b422; outline:2px solid #7a5c12; }
+  .bn.f-unreal { border:5px solid #b983ff; outline:3px solid #3b235e; }
+  .bn select, .bn-form select { font:inherit; }
+  .bn-form select { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:16px; background:#fff; color:var(--text); }
+  #bnModal { position:fixed; inset:0; z-index:50; background:rgba(30,16,52,.7); display:grid; place-content:center; grid-template-columns:min(420px,calc(100% - 32px)); gap:16px; }
+  #bnModal[hidden] { display:none; }
   /* お知らせ */
   .nw-ver { display:inline-block; background:var(--ink); color:#fff; font-size:12px; font-weight:bold; padding:4px 12px; border-radius:20px; margin-bottom:6px; }
   .nw-h { margin:18px 0 4px; font-size:15px; font-weight:bold; color:var(--ink); }
@@ -162,6 +212,7 @@
   <nav id="menu" hidden aria-label="メニュー">
     <button onclick="goMenu('news')">お知らせ</button>
     <button onclick="goMenu('color')">名前の色</button>
+    <button onclick="goMenu('banner')">バナー</button>
     <button onclick="goMenu('contact')">お問い合わせ</button>
   </nav>
 </header>
@@ -218,7 +269,7 @@
       <div class="nw-i"><span class="nw-t chg">変更</span><div><b>お問い合わせにまとめました</b><small>削除申請とアカウント復旧・削除も、上のタブで切り替えて送れます。</small></div></div>
     <div class="nw-h">ルール</div>
       <div class="nw-i"><span class="nw-t chg">変更</span><div><b>ランダムボタンのクールタイムは13秒</b><small>押してから13秒たつと、また押せます。</small></div></div>
-      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>アンリアルはXP1位の1人だけ</b><small>それ以外の人は、XPがいくらあってもチャンピオンです。</small></div></div>
+      <div class="nw-i"><span class="nw-t chg">変更</span><div><b>アンリアルはXP上位3人</b><small>それ以外の人は、XPがいくらあってもチャンピオンです。</small></div></div>
       <div class="nw-i"><span class="nw-t warn">注意</span><div><b>ログインできるのは1端末だけ</b><small>別の端末でログインすると、前の端末は約10秒でログアウトされます。</small></div></div>
       <div class="nw-i"><span class="nw-t warn">注意</span><div><b>ログインしていないと記録されません</b><small>ランダムボタンを押した回数は、ログインしているときだけ数えます。</small></div></div>
       <div class="nw-i"><span class="nw-t chg">変更</span><div><b>開いた時間の記録をやめました</b><small>以前に貯めた時間ぶんのXPは、そのまま残ります。</small></div></div>
@@ -242,11 +293,39 @@
   <h1>COLOR</h1>
   <div class="panel">
     <div class="cp-prev"><span id="cpAv"></span><div class="cp-name" id="cpName">-</div></div>
-    <div class="sub">ランキングに出る名前の背景です。ランクアップで色が増え、一度ゲットした色は消えません。</div>
+    <div class="cp-xp" id="cpXp"></div>
+    <div class="sub">XP（ランクポイント）で色を交換できます。使うとランクが下がることがあります。一度ゲットした色は消えません。</div>
+    <h3 class="cp-h">名前の背景色</h3>
+    <div class="sub">キラキラ光る色はランクアップでだけ手に入ります。</div>
     <div id="bgPick" class="cp-list"></div>
+    <h3 class="cp-h">名前の文字の色</h3>
+    <div id="tcPick" class="cp-list"></div>
+    <h3 class="cp-h">プレミアム称号</h3>
+    <div class="sub">交換した称号はバナーに表示されます。</div>
+    <div id="tiPick" class="cp-list"></div>
   </div>
   <button class="btn btn-white back" onclick="show('home')">戻る</button>
 </section>
+
+<!-- バナー -->
+<section class="view" id="view-banner">
+  <h1>BANNER</h1>
+  <div id="bnPrev"></div>
+  <div class="panel bn-form" style="margin-top:20px">
+    <div class="sub">ランキングで名前をタップすると、その人のバナーが見られます。背景は持っている色から選べます。</div>
+    <label for="bnB">背景</label><select id="bnB" onchange="setBanner()"></select>
+    <label for="bnF">枠</label><select id="bnF" onchange="setBanner()"></select>
+    <label for="bnT">称号</label><select id="bnT" onchange="setBanner()"></select>
+    <label for="bnS0">記録 1</label><select id="bnS0" onchange="setBanner()"></select>
+    <label for="bnS1">記録 2</label><select id="bnS1" onchange="setBanner()"></select>
+    <label for="bnS2">記録 3</label><select id="bnS2" onchange="setBanner()"></select>
+  </div>
+  <button class="btn btn-white back" onclick="show('home')">戻る</button>
+</section>
+<div id="bnModal" hidden role="dialog" aria-modal="true" aria-label="バナー" onclick="this.hidden=true">
+  <div id="bnShow"></div>
+  <button class="btn btn-white" style="justify-self:center">閉じる</button>
+</div>
 
 <!-- マイランク -->
 <section class="view" id="view-rank">
@@ -381,7 +460,7 @@
   // ===== 設定 =====
   // 開きたい漫画のURLリスト（必要に応じて追加してください）
   const mangaList = [
-   "https://momon-ga.la/fanzine/mo192510/",
+  "https://momon-ga.la/fanzine/mo192510/",
     "https://momon-ga.la/fanzine/mo202878/",
     "https://momon-ga.la/fanzine/mo202882/",
     "https://momon-ga.la/fanzine/mo210290/",
@@ -1242,10 +1321,10 @@
   const xpOf = (p, s, spent, bonus) => Math.max(0, p * XP_PER_PRESS + Math.floor(s / 60) * XP_PER_MIN + (bonus || 0) - (spent || 0));
   const xp = () => xpOf(data.presses, data.seconds, data.spent, data.bonus);
   const tierOf = v => { let i = 0; TIERS.forEach((t, n) => { if (v >= t[1]) i = n; }); return i; };
-  // アンリアルはXP1位の1人だけ。それ以外はXPがいくらあってもチャンピオン
-  const UNREAL = TIERS.length - 1, UNREAL_SLOTS = 1;
+  // アンリアルはXP上位3人だけ。それ以外はXPがいくらあってもチャンピオン
+  const UNREAL = TIERS.length - 1, UNREAL_SLOTS = 3;
   let cur = null; // ログイン中のユーザー
-  let unrealTop = []; // [{id, xp}] XP1位のうち、必要XPに届いている人
+  let unrealTop = []; // [{id, xp}] XP上位3人のうち、必要XPに届いている人
   const setUnrealTop = rows => { unrealTop = rows.slice(0, UNREAL_SLOTS).filter(u => u.xp >= TIERS[UNREAL][1]); };
   const tierFor = (v, id) => Math.min(tierOf(v), unrealTop.some(u => u.id === id) ? UNREAL : UNREAL - 1);
   const myTier = () => tierFor(xp(), cur && cur.uid);
@@ -1404,9 +1483,60 @@
   const BG_COLORS = [...new Set(TIERS.map(t => t[2]))]; // ランクの色（ブロンズ〜アンリアル）
   const SPECIAL = "special", SPECIAL_PRESSES = 10000; // 隠し色（肌色3：ピンク1）
   const SPECIAL_BG = "linear-gradient(90deg, #ffd9b8 75%, #ff85ad 75%)";
-  const isColor = c => c === SPECIAL || BG_COLORS.includes(c);
-  const bgCss = c => c === SPECIAL ? SPECIAL_BG : c ? shade(c, .65) : "#fff";
+  // XPで交換する色 [保存する値, 名前, 色]
+  const BG_PRICE = 500, TC_PRICE = 800;
+  const SHOP_BG = [["#ff6f91","さくら"],["#ff4d4d","レッド"],["#ffd93d","レモン"],["#6bcB77","グリーン"],["#2ec4b6","ミント"],["#6ec6ff","スカイ"],["#5f6caf","ネイビー"],["#b983ff","ラベンダー"],["#8d99ae","グレー"]]
+    .map(([c, n]) => [c.toLowerCase(), n, c.toLowerCase()]);
+  const SHOP_TC = [["#d62828","赤"],["#e85d04","オレンジ"],["#2b7a0b","緑"],["#0077b6","青"],["#6a1fb0","紫"],["#d6287a","ピンク"],["#8b5e34","茶"],["#000000","黒"],["#b8860b","ゴールド"],["#0096a6","ターコイズ"],["#5a8f00","黄緑"],["#a4133c","ワイン"],["#1d2d6b","紺"],["#4a4e69","スレート"]]
+    .map(([c, n]) => ["t" + c, n, c]);
+  // かっこいい色（グラデーション）[保存する値, 名前, 背景]
+  const COOL_PRICE = 1500;
+  const SHOP_COOL = [
+    ["c:galaxy","ギャラクシー","linear-gradient(120deg,#0b0b2b,#3a1c71 45%,#8e2de2 70%,#1a1446)"],
+    ["c:flame","フレイム","linear-gradient(120deg,#3b0000,#b31217 40%,#ff6a00 75%,#7a1500)"],
+    ["c:ocean","ディープオーシャン","linear-gradient(120deg,#020f2c,#034694 50%,#0096c7 80%,#023047)"],
+    ["c:aurora","オーロラ","linear-gradient(120deg,#041b2d,#00785a 40%,#2a6fdb 70%,#5b2a86)"],
+    ["c:thunder","サンダー","linear-gradient(115deg,#111 30%,#4a3f00 45%,#d4a800 50%,#2b2500 58%,#111)"],
+    ["c:neon","ネオン","linear-gradient(90deg,#12002f,#c4008f 50%,#006c8f)"],
+    ["c:blackgold","ブラックゴールド","linear-gradient(120deg,#0a0a0a 25%,#7a5c12 50%,#0a0a0a 75%)"],
+    ["c:blood","クリムゾン","linear-gradient(120deg,#0d0000,#6e0b14 55%,#c1121f 80%,#1a0000)"],
+    ["c:forest","エメラルド","linear-gradient(120deg,#012a1c,#046c4e 50%,#10b981 75%,#013220)"],
+    ["c:carbon","カーボン","repeating-linear-gradient(45deg,#1c1c1f 0 6px,#34343a 6px 12px)"]
+  ];
+  // 高額アイテム（プレミアム）
+  const LEGEND_PRICE = 10000;
+  const LEGEND_BG = [
+    ["c:rainbow","チタン","linear-gradient(110deg,#23272e 0 38%,#6f7885 48%,#aeb6c1 50%,#6f7885 52%,#23272e 62%)"],
+    ["c:cosmos","ミッドナイト","linear-gradient(110deg,#070b16 0 38%,#1d3157 48%,#5f7fb5 50%,#1d3157 52%,#070b16 62%)"],
+    ["c:godgold","シャンパンゴールド","linear-gradient(110deg,#17140f 0 38%,#6e5a34 48%,#d8c08a 50%,#6e5a34 52%,#17140f 62%)"],
+    ["c:dragon","オブシディアン","linear-gradient(110deg,#050506 0 38%,#1d1d22 48%,#77777f 50%,#1d1d22 52%,#050506 62%)"]
+  ];
+  const LEGEND_TC = [["t#e6003c","プラチナ文字","tl-rainbow"],["t#c99400","シャンパン文字","tl-gold"],["t#c400c4","ローズゴールド文字","tl-plasma"]];
+  const LEGEND_TITLES = [["ti:god","PRESTIGE"],["ti:king","BLACK MEMBER"],["ti:abyss","MASTER"],["ti:legend","FOUNDER"]];
+  const coolOf = c => SHOP_COOL.find(x => x[0] === c) || LEGEND_BG.find(x => x[0] === c);
+  const isDark = c => BG_COLORS.includes(c) || !!coolOf(c);
+  const isTextColor = c => SHOP_TC.some(x => x[0] === c) || LEGEND_TC.some(x => x[0] === c);
+  const isColor = c => c === SPECIAL || BG_COLORS.includes(c) || SHOP_BG.some(x => x[0] === c) || !!coolOf(c);
+  const isOwned = c => isColor(c) || isTextColor(c) || LEGEND_TITLES.some(x => x[0] === c); // 持っている色として保存できる値
+  const bgCss = c => c === SPECIAL ? SPECIAL_BG : coolOf(c) ? coolOf(c)[2]
+    : BG_COLORS.includes(c) ? `linear-gradient(135deg, ${shade(c, -.7)}, ${shade(c, -.1)} 30%, ${shade(c, .45)} 48%, ${shade(c, -.3)} 68%, ${shade(c, -.65)})`
+    : c ? shade(c, .65) : "#fff";
   const bgName = c => TIERS.find(t => t[2] === c)[0].split(" ")[0];
+  const tcCss = c => isTextColor(c) ? c.slice(1) : "";
+  function setTc(node, c) {
+    node.style.color = tcCss(c);
+    node.classList.toggle("tcol", !!tcCss(c));
+    LEGEND_TC.forEach(x => node.classList.toggle(x[2], x[0] === c));
+  }
+  function sparkle(node, c) {
+    node.classList.toggle("leg", LEGEND_BG.some(x => x[0] === c));
+    node.classList.toggle("ondark", isDark(c));
+    const on = BG_COLORS.includes(c);
+    node.classList.toggle("kira", on);
+    if (!on) return;
+    node.style.setProperty("--kc", c);
+    node.style.setProperty("--kd", -(Date.now() % 2400) + "ms"); // 再描画しても光が途切れないように
+  }
   function unlockColors(i) {
     const have = new Set(data.colors || []), before = have.size;
     TIERS.slice(0, i + 1).forEach(t => have.add(t[2]));
@@ -1417,23 +1547,111 @@
   function paintName(li, c) {
     if (!isColor(c)) return;
     Object.assign(li.style, { background: bgCss(c), margin: "0 -10px", padding: "12px 10px", borderRadius: "12px" });
+    sparkle(li, c);
+  }
+  function buyColor(id, label, price, key) {
+    if (!cur) { flash("ログインすると交換できます"); return; }
+    if (xp() < price) { flash("XPが足りません（あと " + (price - xp()) + " XP）"); return; }
+    if (!confirm("「" + label + "」を " + price + " XP で交換しますか？\nランクが下がることがあります。")) return;
+    data.spent = (data.spent || 0) + price;
+    data.colors = [...new Set([...(data.colors || []), id])];
+    if (key === "title") data.bn = { ...(data.bn || {}), t: id };
+    else data[key] = id;
+    lastTier = myTier(); dirty = true; saveLocal(); render(); pushCloud();
+    flash("交換しました！");
+  }
+  // 色のボタンを1つ作る。price があるものはXPで交換する
+  function colorRow(key, id, label, price) {
+    const have = data.colors || [];
+    const got = !id || have.includes(id), on = key === "title" ? (data.bn || {}).t === id : (data[key] || "") === id;
+    const b = el("button", "cp-row" + (on ? " on" : "") + (got ? "" : price ? " lock buy" : " lock"));
+    b.append(el("span", "", label), el("small", "", on ? "✓ 使用中" : got ? "" : price ? price + " XPで交換" : "未解放"));
+    b.setAttribute("aria-pressed", on);
+    if (key === "bg") { b.style.background = bgCss(id); sparkle(b, id); }
+    else if (key === "title") b.style.cssText = "background:#101114;color:#d8c08a;letter-spacing:.2em";
+    else {
+      b.style.cssText = "background:#f6f4fa;color:" + (tcCss(id) || "var(--ink)");
+      const lg = LEGEND_TC.find(x => x[0] === id); if (lg) b.classList.add(lg[2]);
+    }
+    if (got) b.onclick = () => { if (key === "title") data.bn = { ...(data.bn || {}), t: id }; else data[key] = id; dirty = true; saveLocal(); render(); pushCloud(); };
+    else if (price) b.onclick = () => buyColor(id, label, price, key);
+    else b.disabled = true;
+    return b;
   }
   function drawBgPick() {
     const nm = cur ? (cur.displayName || "名無し") : "あなたの名前";
     $("cpAv").replaceChildren(avatar(cur ? data.icon : "", nm, 52));
-    $("cpName").textContent = nm; $("cpName").style.background = bgCss(data.bg || "");
+    const prev = $("cpName");
+    prev.textContent = nm; prev.style.background = bgCss(data.bg || ""); setTc(prev, data.tc);
+    sparkle(prev, data.bg);
+    $("cpXp").textContent = cur ? "持っているXP：" + xp() : "ログインすると色を交換できます";
     const have = data.colors || [];
-    $("bgPick").replaceChildren(...["", ...BG_COLORS, ...(have.includes(SPECIAL) ? [SPECIAL] : [])].map(c => {
-      const got = !c || have.includes(c), on = (data.bg || "") === c;
-      const b = el("button", "cp-row" + (on ? " on" : "") + (got ? "" : " lock"));
-      b.append(el("span", "", !c ? "白" : c === SPECIAL ? "隠し色" : bgName(c)), el("small", "", on ? "✓ 使用中" : got ? "" : "未解放"));
-      b.setAttribute("aria-pressed", on);
-      b.style.background = bgCss(c);
-      if (got) b.onclick = () => { data.bg = c; dirty = true; saveLocal(); render(); pushCloud(); };
-      else b.disabled = true;
-      return b;
-    }));
+    $("bgPick").replaceChildren(
+      colorRow("bg", "", "白"),
+      ...BG_COLORS.map(c => colorRow("bg", c, bgName(c))),
+      ...(have.includes(SPECIAL) ? [colorRow("bg", SPECIAL, "隠し色")] : []),
+      ...SHOP_BG.map(x => colorRow("bg", x[0], x[1], BG_PRICE)),
+      ...SHOP_COOL.map(x => colorRow("bg", x[0], x[1], COOL_PRICE)),
+      ...LEGEND_BG.map(x => colorRow("bg", x[0], x[1], LEGEND_PRICE)));
+    $("tcPick").replaceChildren(colorRow("tc", "", "ふつう"), ...SHOP_TC.map(x => colorRow("tc", x[0], x[1], TC_PRICE)),
+      ...LEGEND_TC.map(x => colorRow("tc", x[0], x[1], LEGEND_PRICE)));
+    $("tiPick").replaceChildren(...LEGEND_TITLES.map(x => colorRow("title", x[0], x[1], LEGEND_PRICE)));
   }
+
+  // ===== バナー =====
+  // [保存する値, 名前, 解放条件の説明, 条件]
+  const FRAMES = [["round","まる","",() => true], ["double","二重","",() => true],
+    ["gold","ゴールド","ゴールド到達",u => u.tier >= 6], ["unreal","アンリアル","アンリアル中だけ",u => u.tier === UNREAL]];
+  const TITLES = [["new","かけだし","",() => true], ["p100","常連","100回押す",u => u.presses >= 100],
+    ["p1000","ボタン職人","1000回押す",u => u.presses >= 1000], ["p10000","伝説の指","10000回押す",u => u.presses >= 10000],
+    ["col","コレクター","色を10個集める",u => u.colors >= 10], ["champ","覇者","チャンピオン到達",u => u.tier >= 16],
+    ...LEGEND_TITLES.map(x => [x[0], x[1], LEGEND_PRICE + " XPで交換", u => (u.own || []).includes(x[0])])];
+  const TRACKS = [["xp","XP",u => u.xp], ["press","押した回数",u => u.presses], ["rank","ランク",u => TIERS[u.tier][0]], ["colors","集めた色",u => u.colors]];
+  const pick = (list, id, u) => list.find(x => x[0] === id && x[3](u)) || list[0];
+  const myInfo = () => ({ name: cur ? (cur.displayName || "名無し") : "あなた", icon: cur ? data.icon : "", xp: xp(), presses: data.presses,
+    colors: (data.colors || []).filter(isColor).length, tier: myTier(), tc: data.tc, bn: data.bn, own: data.colors || [] });
+  function bannerEl(u) {
+    const bn = u.bn || {};
+    const bg = isColor(bn.b) ? bn.b : TIERS[u.tier][2]; // 指定がなければ今のランクの色
+    const card = el("div", "bn f-" + pick(FRAMES, bn.f, u)[0]);
+    card.style.background = bgCss(bg); sparkle(card, bg);
+    const name = el("div", "bn-name" + (tcCss(u.tc) ? " tcol" : ""), String(u.name || "名無し").slice(0, 20));
+    setTc(name, u.tc);
+    const who = el("div", "bn-who"); const title = pick(TITLES, bn.t, u);
+    who.append(name, el("span", "bn-title" + (title[0].startsWith("ti:") ? " lt" : ""), title[1]));
+    const gem = el("div", "bn-gem"); gem.innerHTML = iconSvg(u.tier, true);
+    const top = el("div", "bn-top"); top.append(avatar(u.icon, u.name, 68), who, gem);
+    const stats = el("div", "bn-stats");
+    [0, 1, 2].forEach(n => {
+      const t = TRACKS.find(x => x[0] === (bn.s || [])[n]) || TRACKS[n];
+      const box = el("div"); box.append(el("b", "", t[2](u)), el("span", "", t[1])); stats.append(box);
+    });
+    card.append(top, stats);
+    return card;
+  }
+  function fillSelect(id, items, value) {
+    const sel = $(id);
+    if (document.activeElement === sel) return; // 選んでいる途中は作り直さない
+    sel.replaceChildren(...items.map(([v, label, locked]) => { const o = el("option", "", label); o.value = v; o.disabled = !!locked; return o; }));
+    sel.value = value;
+  }
+  function drawBanner() {
+    const u = myInfo(), bn = data.bn || {};
+    $("bnPrev").replaceChildren(bannerEl(u));
+    const owned = [...new Set([...TIERS.slice(0, u.tier + 1).map(t => t[2]), ...(data.colors || []).filter(isColor)])];
+    const colorName = c => c === SPECIAL ? "隠し色" : BG_COLORS.includes(c) ? bgName(c) + "（キラキラ）" : (coolOf(c) || SHOP_BG.find(x => x[0] === c))[1];
+    fillSelect("bnB", [["", "今のランクの色"], ...owned.map(c => [c, colorName(c)])], isColor(bn.b) ? bn.b : "");
+    const opts = list => list.map(x => [x[0], x[3](u) ? x[1] : x[1] + "（" + x[2] + "）", !x[3](u)]);
+    fillSelect("bnF", opts(FRAMES), pick(FRAMES, bn.f, u)[0]);
+    fillSelect("bnT", opts(TITLES), pick(TITLES, bn.t, u)[0]);
+    [0, 1, 2].forEach(n => fillSelect("bnS" + n, TRACKS.map(t => [t[0], t[1]]), (bn.s || [])[n] || TRACKS[n][0]));
+  }
+  function setBanner() {
+    data.bn = { b: $("bnB").value, f: $("bnF").value, t: $("bnT").value, s: [0, 1, 2].map(n => $("bnS" + n).value) };
+    dirty = true; saveLocal(); render(); pushCloud();
+  }
+  function openBanner(u) { $("bnShow").replaceChildren(bannerEl(u)); $("bnModal").hidden = false; $("bnModal").querySelector("button").focus(); }
+  addEventListener("keydown", e => { if (e.key === "Escape") $("bnModal").hidden = true; });
 
   let svgN = 0;
   function shade(hex, a) {
@@ -1466,7 +1684,7 @@
   let iconTier = -1, chipKey = "";
   function render() {
     const v = xp(), i = myTier(), t = TIERS[i], next = TIERS[i + 1];
-    unlockColors(i); drawBgPick();
+    unlockColors(i); drawBgPick(); drawBanner();
     document.documentElement.style.setProperty("--rc", t[2]);
     if (iconTier !== i) { iconTier = i; $("rankIcon").innerHTML = iconSvg(i); $("rkGem").innerHTML = iconSvg(i); }
     $("rankIcon").title = t[0] + "（" + v + " XP）";
@@ -1474,21 +1692,21 @@
     $("rkName").textContent = t[0]; $("rkXp").textContent = v + " XP";
     $("stPress").textContent = data.presses;
     const rest = next ? next[1] - v : 0;
-    let barW = 100, info = "最高ランクです（XP1位だけ）";
+    let barW = 100, info = "最高ランクです（XP上位3人だけ）";
     if (next && rest > 0) {
       barW = (v - t[1]) / (next[1] - t[1]) * 100;
       info = "次は「" + next[0] + "」\nあと " + rest + " XP（ボタン約" + Math.ceil(rest / XP_PER_PRESS) + "回分）";
-      if (i + 1 === UNREAL) info += "\nさらにXP1位になる必要があります";
+      if (i + 1 === UNREAL) info += "\nさらにXP3位以内に入る必要があります";
     } else if (next) {
       const third = unrealTop[UNREAL_SLOTS - 1];
-      info = "次は「アンリアル」（XP1位の1人だけ）\n" + (!cur ? "ログインするとランキングに参加できます"
-        : third && third.xp >= v ? "1位を超えるまであと " + (third.xp - v + 1) + " XP" : "順位を確認中です");
+      info = "次は「アンリアル」（XP上位3人だけ）\n" + (!cur ? "ログインするとランキングに参加できます"
+        : third && third.xp >= v ? "3位を超えるまであと " + (third.xp - v + 1) + " XP" : "順位を確認中です");
     }
     $("rkBar").style.width = barW + "%";
     $("rkNext").style.whiteSpace = "pre-line";
     $("rkNext").textContent = info;
     $("hrName").textContent = t[0]; $("hrXp").textContent = v + " XP";
-    $("hrNext").textContent = next ? (rest > 0 ? "次のランクまであと " + rest + " XP" : "アンリアルはXP1位の1人だけです") : "最高ランクです";
+    $("hrNext").textContent = next ? (rest > 0 ? "次のランクまであと " + rest + " XP" : "アンリアルはXP上位3人だけです") : "最高ランクです";
     $("hrBar").style.width = barW + "%";
     document.documentElement.style.setProperty("--rcl", shade(t[2], .35));
     $("tdN").textContent = todayN() + " 回"; $("tdXp").textContent = "+" + todayXp();
@@ -1496,7 +1714,7 @@
       const d = el("div", "tier" + (n <= i ? " on" : "") + (n === i ? " cur" : ""));
       const g = el("span", "ic"); g.innerHTML = iconSvg(n, true);
       const label = el("span", "", x[0]);
-      label.append(el("small", "", n === UNREAL ? x[1] + " XP〜・1位の1人だけ" : x[1] + " XP〜"));
+      label.append(el("small", "", n === UNREAL ? x[1] + " XP〜・上位3人だけ" : x[1] + " XP〜"));
       label.lastChild.style.display = "block";
       d.append(g, label); return d;
     }));
@@ -1585,7 +1803,7 @@
   function drawHomeRank() {
     const ol = $("homeRankList"); if (!ol) return;
     const myId = cur && cur.uid, top = rankRows.slice(0, 2);
-    const rows = top.map((u, i) => ({ pos: i + 1, name: u.name, xp: u.xp, icon: u.icon, bg: u.bg, mine: !!myId && u.id === myId }));
+    const rows = top.map((u, i) => ({ pos: i + 1, name: u.name, xp: u.xp, icon: u.icon, bg: u.bg, tc: u.tc, mine: !!myId && u.id === myId }));
     if (!rows.some(r => r.mine)) {
       const idx = myId ? rankRows.findIndex(u => u.id === myId) : -1;
       rows.push({ pos: idx >= 0 ? idx + 1 : "–", name: cur ? (cur.displayName || "名無し") : "あなた", xp: xp(), icon: cur ? data.icon : "", bg: data.bg, mine: true });
@@ -1595,6 +1813,8 @@
       paintName(li, r.mine ? data.bg : r.bg);
       li.append(el("span", "pos", r.pos), avatar(r.mine ? (cur ? data.icon : "") : r.icon, r.name, 38),
         el("span", "name", String(r.name || "名無し").slice(0, 20)), el("span", "cnt", r.xp + " XP"));
+      setTc(li.querySelector(".name"), r.mine ? data.tc : r.tc);
+      li.querySelector(".name").classList.toggle("tcol", !!tcCss(r.mine ? data.tc : r.tc));
       return li;
     }));
     $("homeRankNote").textContent = cur ? (rankRows.length ? "" : "「全部見る」でみんなの順位が見られます") : "ログインすると、あなたもランキングに載ります";
@@ -1661,7 +1881,7 @@
 
   function resetAll() {
     if (!confirm("ランクと記録をすべてリセットします。よろしいですか？")) return;
-    data = { presses: 0, seconds: 0, spent: 0, colors: data.colors, bg: data.bg }; saveLocal(); lastTier = 0; render();
+    data = { presses: 0, seconds: 0, spent: 0, colors: data.colors, bg: data.bg, tc: data.tc, bn: data.bn }; saveLocal(); lastTier = 0; render();
   }
 
   // ===== アカウント & みんなのランキング（Firebase）=====
@@ -1695,8 +1915,10 @@
         data.seconds = Math.max(data.seconds, c.seconds || 0);
         data.spent = Math.max(data.spent || 0, c.spent || 0);
         data.bonus = Math.max(data.bonus || 0, c.bonus || 0);
-        data.colors = [...new Set([...(data.colors || []), ...(c.colors || [])])].filter(isColor);
+        data.colors = [...new Set([...(data.colors || []), ...(c.colors || [])])].filter(isOwned);
         if (data.bg === undefined) data.bg = c.bg || "";
+        if (data.tc === undefined) data.tc = c.tc || "";
+        if (data.bn === undefined && c.bn) data.bn = c.bn;
         if (okIcon(c.icon)) data.icon = c.icon;
         saveLocal();
       }
@@ -1722,7 +1944,7 @@
       const { icon, ...noIcon } = extra;
       // ルールが許可していない項目があれば、順に外して記録だけは保存する
       let ok = false, last = null;
-      for (const body of [{ ...rec, ...extra }, { ...rec, ...noIcon }, rec]) {
+      for (const body of [{ ...rec, ...extra, tc: data.tc || "", bn: data.bn || {} }, { ...rec, ...extra, tc: data.tc || "" }, { ...rec, ...extra }, { ...rec, ...noIcon }, rec]) {
         try { await setDoc(ref, body, { merge: true }); ok = true; break; }
         catch (e) { last = e; if (e.code !== "permission-denied") throw e; }
       }
@@ -1906,7 +2128,7 @@
         snap.forEach(d => {
           const u = d.data();
           const t = u.updatedAt && u.updatedAt.toMillis ? u.updatedAt.toMillis() : null;
-          rankRows.push({ id: d.id, name: u.name, xp: u.xp || 0, seen: t, bg: u.bg, icon: u.icon });
+          rankRows.push({ id: d.id, name: u.name, xp: u.xp || 0, seen: t, bg: u.bg, tc: u.tc, icon: u.icon, bn: u.bn, presses: u.presses || 0, colors: (u.colors || []).filter(isColor).length, own: u.colors || [] });
         });
         setUnrealTop(rankRows); render();
         drawGlobalRank();
@@ -1954,6 +2176,8 @@
       if (mine || lastSeenText(u.seen) === null) onlineN++;
       const li = el("li", mine ? "me" : "");
       const nm = el("span", "name", String(u.name || "名無し").slice(0, 20));
+      setTc(nm, mine ? data.tc : u.tc); // ランク名とオンライン表示は元の色のまま
+      nm.classList.toggle("tcol", !!tcCss(mine ? data.tc : u.tc));
       nm.append(el("span", "tr", TIERS[tierFor(u.xp, u.id)][0]));
       const txt = mine ? null : lastSeenText(u.seen);
       const st = el("span", "st" + (txt === null ? " on" : ""));
@@ -1963,6 +2187,9 @@
       paintName(li, mine ? data.bg : u.bg);
       const av = avatar(mine ? data.icon : u.icon, u.name, 38);
       li.append(el("span", "pos", i + 1), av, ic, nm, el("span", "cnt", u.xp + " XP"));
+      li.tabIndex = 0; li.style.cursor = "pointer"; li.setAttribute("aria-label", String(u.name || "名無し") + "のバナーを見る");
+      li.onclick = () => openBanner(mine ? myInfo() : { ...u, tier: tierFor(u.xp, u.id) });
+      li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); li.click(); } };
       ol.append(li);
     });
     msg.textContent = rankRows.length
